@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<div class="detail" style="--hue: {{ book.spine_hue }}">
+  <section class="detail__main">
+    <div class="detail__spine" aria-hidden="true"></div>
+    <div>
+      <p class="tag">{{ book.get_category_display }}</p>
+      <h1>{{ book.title }}</h1>
+      <p class="by">by {{ book.author }}</p>
+      <p>{% include "includes/_status.html" %}</p>
+      <dl class="ruled ruled--wide">
+        <div><dt>ISBN</dt><dd>{{ book.isbn }}</dd></div>
+        <div><dt>Edition</dt><dd>{{ book.edition }}</dd></div>
+        <div><dt>Copies on offer</dt><dd>{{ book.copies }}</dd></div>
+        <div><dt>Offered as</dt><dd>{{ book.get_listing_type_display }}</dd></div>
+        <div><dt>Condition</dt><dd>{{ book.get_condition_display }}</dd></div>
+        <div><dt>Listed</dt><dd>{{ book.created_at|date:"j M Y" }}</dd></div>
+      </dl>
+      {% if book.description %}<p class="prose">{{ book.description|linebreaksbr }}</p>{% endif %}
+      <p class="owner">Shared by
+        {% include "includes/_avatar.html" with profile=book.owner.profile size="sm" %}
+        <a href="{% url 'accounts:profile' book.owner.username %}">{{ book.owner.username }}</a>
+        {% if book.owner.profile.unit %}({{ book.owner.profile.unit }}){% endif %}
+      </p>
+      {% if is_owner %}
+      <div class="actions">
+        <a class="btn" href="{% url 'books:update' book.pk %}">Edit listing</a>
+        <a class="btn btn--danger" href="{% url 'books:delete' book.pk %}">Delete</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <aside class="detail__side">
+  {% if is_owner %}
+    <h2>Handover</h2>
+    <form method="post" action="{% url 'books:set_status' book.pk %}" class="status-form">{% csrf_token %}
+      {% if book.status != "borrowed" %}<button class="btn btn--small" name="status" value="borrowed">Mark as lent out</button>{% endif %}
+      {% if book.status != "available" %}<button class="btn btn--small btn--ghost" name="status" value="available">Mark as returned</button>{% endif %}
+    </form>
+    <h2>Requests</h2>
+    {% for r in incoming %}
+      <div class="req">
+        <p>{% include "includes/_avatar.html" with profile=r.requester.profile size="sm" %}<strong>{{ r.requester.username }}</strong> <span class="pill pill--{{ r.status }}">{{ r.get_status_display }}</span></p>
+        <p class="prose">{{ r.message }}</p>
+        <p class="hint">Needed until {{ r.needed_until|date:"j M Y" }}</p>
+        {% if r.status == "pending" %}
+        <form method="post" action="{% url 'books:request_respond' r.pk %}" class="inline">{% csrf_token %}
+          <input type="hidden" name="next" value="{{ book.get_absolute_url }}">
+          <button class="btn btn--small" name="action" value="accept">Accept</button>
+          <button class="btn btn--small btn--ghost" name="action" value="decline">Decline</button>
+        </form>
+        {% endif %}
+      </div>
+    {% empty %}<p class="empty">No requests yet.</p>{% endfor %}
+  {% elif not user.is_authenticated %}
+    <h2>Want this book?</h2>
+    <p><a href="{% url 'accounts:login' %}?next={{ request.path }}">Log in</a> or <a href="{% url 'accounts:signup' %}">sign up</a> to send a request.</p>
+  {% elif my_request %}
+    <h2>Request sent</h2>
+    <p>You asked on {{ my_request.created_at|date:"j M" }}. The owner has not answered yet.</p>
+    <form method="post" action="{% url 'books:request_cancel' my_request.pk %}">{% csrf_token %}<button class="btn btn--ghost btn--small">Cancel request</button></form>
+  {% elif form %}
+    <h2>Request this book</h2>
+    <form method="post" novalidate class="stack">{% csrf_token %}
+      {% if form.non_field_errors %}<div class="error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+      {% include "includes/_field.html" with field=form.message %}
+      {% include "includes/_field.html" with field=form.needed_until %}
+      <button class="btn" type="submit">Send request</button>
+    </form>
+  {% else %}
+    <h2>Not available</h2>
+    <p>This book is {{ book.get_status_display|lower }} right now. Check back after it comes back to the shelf.</p>
+  {% endif %}
+  </aside>
+</div>
+{% endblock %}

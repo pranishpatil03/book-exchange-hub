@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Browse books{% endblock %}
+{% block content %}
+<h1>Browse books</h1>
+<form class="filters" method="get" role="search">
+  <input class="input" type="search" name="q" value="{{ filters.q }}" placeholder="Title, author or ISBN" aria-label="Search">
+  <select class="input" name="category" aria-label="Category">
+    <option value="">Any category</option>
+    {% for v, l in categories %}<option value="{{ v }}" {% if filters.category == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <select class="input" name="status" aria-label="Status">
+    <option value="">Any status</option>
+    {% for v, l in statuses %}<option value="{{ v }}" {% if filters.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <select class="input" name="type" aria-label="Lend or swap">
+    <option value="">Lend or swap</option>
+    {% for v, l in types %}<option value="{{ v }}" {% if filters.type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}
+  </select>
+  <select class="input" name="sort" aria-label="Sort">
+    <option value="new" {% if filters.sort == "new" %}selected{% endif %}>Newest first</option>
+    <option value="title" {% if filters.sort == "title" %}selected{% endif %}>Title A-Z</option>
+    <option value="author" {% if filters.sort == "author" %}selected{% endif %}>Author A-Z</option>
+  </select>
+  <button class="btn" type="submit">Search</button>
+  {% if has_filters %}<a class="btn btn--ghost" href="{% url 'books:list' %}">Clear</a>{% endif %}
+</form>
+
+<p class="count">{{ total }} book{{ total|pluralize }} found{% if page_obj.paginator.num_pages > 1 %}, showing {{ page_obj.start_index }} to {{ page_obj.end_index }}{% endif %}</p>
+
+<div class="grid">
+  {% for book in page_obj %}{% include "includes/_book_card.html" %}
+  {% empty %}
+    <p class="empty">No books match these filters. {% if has_filters %}<a href="{% url 'books:list' %}">Clear the filters</a> or {% endif %}<a href="{% url 'books:create' %}">list one yourself</a>.</p>
+  {% endfor %}
+</div>
+{% include "includes/_pagination.html" %}
+{% endblock %}

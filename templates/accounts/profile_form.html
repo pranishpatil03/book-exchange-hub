@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Edit profile</h1>
+  <form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
+    <div class="photo-edit">
+      {% include "includes/_avatar.html" with profile=profile_form.instance size="lg" %}
+      <img id="avatar-preview" class="avatar avatar--lg" alt="" hidden>
+    </div>
+    {% include "includes/_field.html" with field=profile_form.avatar %}
+    {% if profile_form.instance.avatar %}{% include "includes/_field.html" with field=profile_form.remove_avatar %}{% endif %}
+    {% include "includes/_field.html" with field=user_form.first_name %}
+    {% include "includes/_field.html" with field=user_form.last_name %}
+    {% include "includes/_field.html" with field=user_form.email %}
+    {% include "includes/_field.html" with field=profile_form.unit %}
+    {% include "includes/_field.html" with field=profile_form.bio %}
+    <p class="actions">
+      <button class="btn" type="submit">Save profile</button>
+      <a class="btn btn--ghost" href="{% url 'accounts:profile' user.username %}">Cancel</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

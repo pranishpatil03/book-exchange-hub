@@ -1,0 +1,31 @@
+# Render Blueprint: New > Blueprint > pick this repo.
+databases:
+  - name: shelfshare-db
+    plan: free
+    databaseName: shelfshare
+
+services:
+  - type: web
+    name: shelfshare
+    runtime: python
+    buildCommand: ./build.sh
+    startCommand: gunicorn book_exchange.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shelfshare-db
+          property: connectionString
+      # Persistent media (avatars). Disks need a paid Render plan; remove this
+      # block + MEDIA_ROOT on the free plan (avatars then reset on redeploy).
+      - key: MEDIA_ROOT
+        value: /var/data/media
+    disk:
+      name: media
+      mountPath: /var/data
+      sizeGB: 1

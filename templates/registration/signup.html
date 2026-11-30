@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>Join Shelfshare</h1>
+  <form method="post" enctype="multipart/form-data" class="stack">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% include "includes/_field.html" with field=form.username %}
+    {% include "includes/_field.html" with field=form.email %}
+    {% include "includes/_field.html" with field=form.unit %}
+    {% include "includes/_field.html" with field=form.password1 %}
+    {% include "includes/_field.html" with field=form.password2 %}
+    {% include "includes/_field.html" with field=form.avatar %}
+    <img id="avatar-preview" class="avatar avatar--lg" alt="" hidden>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p>Already a member? <a href="{% url 'accounts:login' %}">Log in</a>.</p>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "create" %}Lend a book{% else %}Edit {{ book.title }}{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow">
+  <h1>{% if mode == "create" %}Lend or swap a book{% else %}Edit listing{% endif %}</h1>
+  <form method="post" class="stack">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+    {% include "includes/_field.html" with field=form.title %}
+    {% include "includes/_field.html" with field=form.author %}
+    {% include "includes/_field.html" with field=form.isbn %}
+    <div class="row">
+      {% include "includes/_field.html" with field=form.edition %}
+      {% include "includes/_field.html" with field=form.copies %}
+    </div>
+    <div class="row">
+      {% include "includes/_field.html" with field=form.category %}
+      {% include "includes/_field.html" with field=form.condition %}
+    </div>
+    <div class="row">
+      {% include "includes/_field.html" with field=form.listing_type %}
+      {% include "includes/_field.html" with field=form.status %}
+    </div>
+    {% include "includes/_field.html" with field=form.description %}
+    <p class="actions">
+      <button class="btn" type="submit">{% if mode == "create" %}Add to shelf{% else %}Save changes{% endif %}</button>
+      <a class="btn btn--ghost" href="{% if book %}{{ book.get_absolute_url }}{% else %}{% url 'books:dashboard' %}{% endif %}">Cancel</a>
+    </p>
+  </form>
+</div>
+{% endblock %}

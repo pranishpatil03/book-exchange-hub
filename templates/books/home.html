@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Lend and swap academic books{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero__text">
+    <h1>Your neighbour already owns the book you need.</h1>
+    <p class="lead">Shelfshare lets residents lend or swap textbooks, reference manuals and exam guides inside the housing complex. List a book in a minute, request one in two.</p>
+    <p class="actions">
+      <a class="btn" href="{% url 'books:list' %}">Browse {{ stats.available }} available book{{ stats.available|pluralize }}</a>
+      {% if not user.is_authenticated %}<a class="btn btn--ghost" href="{% url 'accounts:signup' %}">Join with your block and room</a>
+      {% else %}<a class="btn btn--ghost" href="{% url 'books:create' %}">Lend a book</a>{% endif %}
+    </p>
+  </div>
+  <div class="shelf" aria-label="Newest available books">
+    {% for book in shelf %}
+      <a class="spine" href="{{ book.get_absolute_url }}" style="--hue: {{ book.spine_hue }}; --h: {{ forloop.counter|add:6 }}" title="{{ book.title }} by {{ book.author }}">
+        <span>{{ book.title|truncatechars:34 }}</span>
+      </a>
+    {% empty %}
+      <p class="empty">The shelf is empty. <a href="{% url 'books:create' %}">Add the first book.</a></p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="facts" aria-label="Community numbers">
+  <p><strong>{{ stats.books }}</strong> books listed</p>
+  <p><strong>{{ stats.members }}</strong> members</p>
+  <p><strong>{{ stats.shared }}</strong> successful loans</p>
+</section>
+{% endblock %}

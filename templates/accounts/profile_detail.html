@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ owner.username }}{% endblock %}
+{% block content %}
+<section class="profile">
+  {% include "includes/_avatar.html" with profile=owner.profile size="lg" %}
+  <div>
+    <h1>{{ owner.username }}</h1>
+    {% if owner.profile.unit %}<p class="by">{{ owner.profile.unit }}</p>{% endif %}
+    {% if owner.profile.bio %}<p class="prose">{{ owner.profile.bio }}</p>{% endif %}
+    <p class="hint">Member since {{ owner.date_joined|date:"F Y" }}</p>
+    {% if is_me %}<a class="btn btn--small" href="{% url 'accounts:profile_edit' %}">Edit profile and photo</a>{% endif %}
+  </div>
+</section>
+<h2>Books on {{ owner.username }}'s shelf</h2>
+<div class="grid">
+  {% for book in listings %}{% include "includes/_book_card.html" %}
+  {% empty %}<p class="empty">No books listed yet.</p>{% endfor %}
+</div>
+{% endblock %}

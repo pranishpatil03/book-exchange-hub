@@ -1,0 +1,3 @@
+{% extends "base.html" %}
+{% block title %}Not your listing{% endblock %}
+{% block content %}<div class="narrow"><h1>That one belongs to someone else</h1><p>Only the owner can edit, delete or answer requests for this item.</p><p><a class="btn" href="{% url 'books:list' %}">Back to the catalogue</a></p></div>{% endblock %}

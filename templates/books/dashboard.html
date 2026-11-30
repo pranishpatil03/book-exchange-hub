@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}My shelf{% endblock %}
+{% block content %}
+<h1>My shelf</h1>
+
+<h2>Requests waiting for you</h2>
+{% for r in incoming %}
+  <div class="req req--row">
+    <p><strong>{{ r.requester.username }}</strong> wants <a href="{{ r.book.get_absolute_url }}">{{ r.book.title }}</a> until {{ r.needed_until|date:"j M Y" }}.<br><span class="prose">{{ r.message }}</span></p>
+    <form method="post" action="{% url 'books:request_respond' r.pk %}" class="inline">{% csrf_token %}
+      <button class="btn btn--small" name="action" value="accept">Accept</button>
+      <button class="btn btn--small btn--ghost" name="action" value="decline">Decline</button>
+    </form>
+  </div>
+{% empty %}<p class="empty">Nothing waiting.</p>{% endfor %}
+
+<h2>Books I listed <a class="btn btn--small" href="{% url 'books:create' %}">Add a book</a></h2>
+{% if mine %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Title</th><th>Status</th><th>Requests</th><th></th></tr></thead>
+  <tbody>
+  {% for book in mine %}
+    <tr>
+      <td><a href="{{ book.get_absolute_url }}">{{ book.title }}</a><br><span class="hint">{{ book.author }}</span></td>
+      <td>{% include "includes/_status.html" %}</td>
+      <td>{{ book.pending }} pending</td>
+      <td class="right"><a href="{% url 'books:update' book.pk %}">Edit</a> &nbsp; <a href="{% url 'books:delete' book.pk %}">Delete</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% else %}<p class="empty">You have not listed any books yet.</p>{% endif %}
+
+<h2>Books I asked for</h2>
+{% for r in outgoing %}
+  <div class="req req--row">
+    <p><a href="{{ r.book.get_absolute_url }}">{{ r.book.title }}</a> from {{ r.book.owner.username }}
+      <span class="pill pill--{{ r.status }}">{{ r.get_status_display }}</span></p>
+    {% if r.status == "pending" %}
+    <form method="post" action="{% url 'books:request_cancel' r.pk %}" class="inline">{% csrf_token %}<button class="btn btn--small btn--ghost">Cancel</button></form>
+    {% endif %}
+  </div>
+{% empty %}<p class="empty">You have not requested any books. <a href="{% url 'books:list' %}">Browse the catalogue.</a></p>{% endfor %}
+{% endblock %}
